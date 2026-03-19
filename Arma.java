@@ -51,7 +51,6 @@ public class Arma {
         this.power = power;
     }
 
-    @Override
     public String toString() {
         return "----- ARMA -----\n" +
                 "Nom: " + name + "\n" +

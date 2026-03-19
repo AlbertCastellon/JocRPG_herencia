@@ -41,9 +41,26 @@ public class videojoc {
         } while (option != 0);
     }
 
-    public void createPJManual(String name, Race race, int age, double str, double dex, double con, double inte,
-            double wis, double luck) {
-        Personatge pj = new Personatge(name, race, age, str, dex, con, inte, wis, luck);
+    public void createPJManual(String name, int age, double str, double dex, double con, double inte,
+            double wis, double luck, int raceNum) {
+        Personatge pj = null;
+        switch (raceNum) {
+            case 1:
+                pj = new Human(name, age, str, dex, con, inte, wis, luck);
+                break;
+            case 2:
+                pj = new Elf(name, age, str, dex, con, inte, wis, luck);
+                break;
+            case 3:
+                pj = new Dwarf(name, age, str, dex, con, inte, wis, luck);
+                break;
+            case 4:
+                pj = new Orc(name, age, str, dex, con, inte, wis, luck);
+                break;
+            default:
+                break;
+        }
+
         personatges.add(pj);
     }
 
@@ -61,26 +78,25 @@ public class videojoc {
             arr[5] += pointsLeft;
             pointsLeft = 0;
         }
-        Race race = Race.ORC;
-
+        Personatge pj = null;
         switch (raceNum) {
             case 1:
-                race = Race.ORC;
+                pj = new Human(name, age, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5]);
                 break;
             case 2:
-                race = Race.ELF;
+                pj = new Elf(name, age, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5]);
                 break;
             case 3:
-                race = Race.DWARF;
+                pj = new Dwarf(name, age, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5]);
                 break;
             case 4:
-                race = Race.HUMAN;
+                pj = new Orc(name, age, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5]);
                 break;
 
             default:
                 break;
         }
-        Personatge pj = new Personatge(name, race, age, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5]);
+
         personatges.add(pj);
         System.out.println("El nou personatge s'ha creat correctament");
         System.out.println(pj.toString());
@@ -196,36 +212,20 @@ public class videojoc {
                     name = sc.next();
                     System.out.println("De quina raça és?");
                     boolean valid = false;
-                    Race race = Race.ORC;
+                    int raceNum;
                     do {
                         System.out.println("1. Orc");
                         System.out.println("2. Elf");
                         System.out.println("3. Nan");
                         System.out.println("4. Humà");
 
-                        int input = getInt();
-                        switch (input) {
-                            case 1:
-                                race = Race.ORC;
-                                valid = true;
-                                break;
-                            case 2:
-                                race = Race.ELF;
-                                valid = true;
-                                break;
-                            case 3:
-                                race = Race.DWARF;
-                                valid = true;
-                                break;
-                            case 4:
-                                race = Race.HUMAN;
-                                valid = true;
-                                break;
-
-                            default:
-                                System.out.println("Opció incorrecta");
-                                break;
+                        raceNum = getInt();
+                        if (raceNum >= 1 && raceNum <= 4) {
+                            valid = true;
+                        } else {
+                            System.out.println("Opció incorrecta");
                         }
+
                     } while (!valid);
                     System.out.println("Quina edat té?");
                     int age = getInt();
@@ -286,7 +286,7 @@ public class videojoc {
                         luck += pointsLeft;
                     }
                     System.out.println("Creant personatge...");
-                    createPJManual(name, race, age, str, dex, con, inte, wis, luck);
+                    createPJManual(name, age, str, dex, con, inte, wis, luck, raceNum);
                     System.out.println("S'ha creat el personatge correctament.");
                     System.out.println(personatges.get((personatges.size() - 1)).toString());
                     break;
@@ -432,12 +432,12 @@ public class videojoc {
             System.out.println(pjs[0].getName() + ": " + pjs[0].getHp());
             System.out.println(pjs[1].getName() + ": " + pjs[1].getHp());
         } while (pjs[0].getHp() > 0 && pjs[1].getHp() > 0);
-        if(pjs[0].getHp() <= 0 && pjs[1].getHp() <= 0){
+        if (pjs[0].getHp() <= 0 && pjs[1].getHp() <= 0) {
             System.out.println("Els personatges s'han matat mutuament! EMPAT");
-        }else if (pjs[0].getHp() <= 0) {
+        } else if (pjs[0].getHp() <= 0) {
             System.out.println("El personatge 1 ha mort!");
             System.out.println("Guanya " + players[1]);
-        }else {
+        } else {
             System.out.println("El personatge 2 ha mort!");
             System.out.println("Guanya " + players[0]);
         }
@@ -449,10 +449,10 @@ public class videojoc {
         boolean[] dodge = new boolean[2];
         actionChoice(players, pjs, defend, damageCaused, 0);
         actionChoice(players, pjs, defend, damageCaused, 1);
-        for(int i = 0; i < pjs.length; i++) {
-            dodge[i] = pjs[i].dodge();   
+        for (int i = 0; i < pjs.length; i++) {
+            dodge[i] = pjs[i].dodge();
         }
-        
+
         int enemy;
 
         for (int i = 0; i < 2; i++) {
@@ -462,20 +462,24 @@ public class videojoc {
             } else {
                 enemy = 0;
             }
-            if(!dodge[enemy]){
+            if (!dodge[enemy]) {
 
-            if(calculateCrit(pjs[i] , pjs[enemy])){
-                damageCaused[i] = damageCaused[i]*1.5;
-            }
+                if (calculateCrit(pjs[i], pjs[enemy])) {
+                    damageCaused[i] = damageCaused[i] * 1.5;
+                }
 
-            if (!defend[enemy]) {
-                pjs[enemy].setHp(pjs[enemy].getHp() - damageCaused[i]);
-                System.out.println(players[i] + " fa " + damageCaused[i] + " de dany");
+                if (!defend[enemy]) {
+                    pjs[enemy].setHp(pjs[enemy].getHp() - damageCaused[i]);
+                    System.out.println(players[i] + " fa " + damageCaused[i] + " de dany");
+                } else {
+                    int damageReduction = 2;
+                    if (pjs[enemy] instanceof Dwarf) {
+                        damageReduction = 4;
+                    }
+                    pjs[enemy].setHp(pjs[enemy].getHp() - (damageCaused[i] / damageReduction));
+                    System.out.println(players[enemy] + " s'ha defensat i ha rebut la meitat de dany");
+                }
             } else {
-                pjs[enemy].setHp(pjs[enemy].getHp() - (damageCaused[i]/2));
-                System.out.println(players[enemy] + " s'ha defensat i ha rebut la meitat de dany");
-            }
-            }else{
                 System.out.println("L'enemic ha esquivat l'atac.");
             }
         }
@@ -508,13 +512,14 @@ public class videojoc {
         }
     }
 
-    public boolean calculateCrit(Personatge attacker, Personatge enemy){
+    public boolean calculateCrit(Personatge attacker, Personatge enemy) {
         boolean isCrit = false;
-        double critChance = (10 + attacker.getLuck() - enemy.getLuck())/100;
+        double critChance = (10 + attacker.getLuck() - enemy.getLuck()) / 100;
         double random = Math.random();
-        if(critChance > random) {
+        if (critChance > random) {
             isCrit = true;
         }
         return isCrit;
     }
+
 }

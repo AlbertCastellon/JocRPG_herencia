@@ -1,12 +1,7 @@
 import java.util.ArrayList;
 
-enum Race {
-  ORC, ELF, DWARF, HUMAN
-}
-
-public class Personatge {
+abstract class Personatge {
   private String name;
-  private Race race;
   private int age;
   private double hp;
   private double mp;
@@ -23,10 +18,9 @@ public class Personatge {
 
   }
 
-  public Personatge(String name, Race race, int age, double str, double dex, double con, double inte, double wis,
+  public Personatge(String name, int age, double str, double dex, double con, double inte, double wis,
       double luck) {
     this.name = name;
-    this.race = race;
     this.age = age;
     this.hp = con * 50;
     this.mp = inte * 30;
@@ -45,14 +39,6 @@ public class Personatge {
 
   public void setName(String name) {
     this.name = name;
-  }
-
-  public Race getRace() {
-    return race;
-  }
-
-  public void setRace(Race race) {
-    this.race = race;
   }
 
   public int getAge() {
@@ -130,16 +116,20 @@ public class Personatge {
   public Arma getWeapon() {
     return this.equipedWeapon;
   }
-  
+
+  public ArrayList<Arma> getWeaponList() {
+    return this.weapons;
+  }
+
   public void equipWeapon(int index) {
     Arma newWeapon = weapons.get(index);
-    if(newWeapon.isMagic() && this.inte<10){
+    if (newWeapon.isMagic() && this.inte < 10) {
       System.out.println("El personatge no pot equipar armes màgiques.");
-    }else{
+    } else {
       this.equipedWeapon = newWeapon;
       System.out.println("Arma equipada correctament.");
     }
-    
+
   }
 
   public void addWeapon(Arma weapon) {
@@ -188,19 +178,20 @@ public class Personatge {
     }
 
     return "\n=== PERSONATGE ===" +
-       "\nNom: " + name +
-       "\nRaça: " + race +
-       "\nEdat: " + age +
-       "\nHP: " + hp +
-       "\nMP: " + mp +
-       "\nSTR: " + str +
-       "\nDEX: " + dex +
-       "\nCON: " + con +
-       "\nINT: " + inte +
-       "\nWIS: " + wis +
-       "\nLUCK: " + luck +
-       "\nArma equipada: " + weaponName +
-       "\nArmes totals: " + weapons.size() +
-       "\n==================";
+        "\nNom: " + name +
+        "\nEdat: " + age +
+        "\nHP: " + hp +
+        "\nMP: " + mp +
+        "\nSTR: " + str +
+        "\nDEX: " + dex +
+        "\nCON: " + con +
+        "\nINT: " + inte +
+        "\nWIS: " + wis +
+        "\nLUCK: " + luck +
+        "\nArma equipada: " + weaponName +
+        "\nArmes totals: " + weapons.size() +
+        "\n==================";
   }
+
+  public abstract void racialSkill();
 }
